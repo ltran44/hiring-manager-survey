@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hiring Manager Experience Survey — Anduril</title>
+<style>
+  /* ===== THEME — edit these to change colors sitewide ===== */
+  :root {
+    --brand-dark: #1a1a2e;
+    --brand-mid:  #16213e;
+    --brand-accent: #0f3460;
+    --text-primary: #1f2937;
+    --text-secondary: #6b7280;
+    --text-muted: #9ca3af;
+    --border: #e5e7eb;
+    --bg-page: #f0f2f5;
+    --bg-card: #ffffff;
+    --selected-bg: #1a1a2e;
+    --selected-text: #ffffff;
+    --hover-bg: #f3f4f6;
+    --error: #e63946;
+    --success: #10b981;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg-page);
+    color: var(--text-primary);
+    min-height: 100vh;
+    padding: 40px 16px;
+  }
+
+  .form-container { max-width: 640px; margin: 0 auto; }
+
+  /* ===== Cover ===== */
+  .cover {
+    background: linear-gradient(135deg, var(--brand-dark) 0%, var(--brand-mid) 50%, var(--brand-accent) 100%);
+    border-radius: 16px 16px 0 0;
+    padding: 48px 40px 36px;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+  .cover::after {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 240px; height: 240px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 50%;
+  }
+  .cover .logo {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    opacity: 0.7;
+    margin-bottom: 16px;
+  }
+  .cover h1 {
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 12px;
+  }
+  .cover p {
+    font-size: 15px;
+    line-height: 1.6;
+    opacity: 0.85;
+    max-width: 500px;
+  }
+  .cover .time-badge {
+    display: inline-block;
+    margin-top: 16px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 13px;
+    opacity: 0.9;
+  }
+
+  /* ===== Form Body ===== */
+  .form-body {
+    background: var(--bg-card);
+    border-radius: 0 0 16px 16px;
+    padding: 8px 0 40px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+  }
+
+  /* ===== Sections ===== */
+  .section { padding: 32px 40px 0; }
+  .section-header { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .section-icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; flex-shrink: 0;
+  }
+  .section-icon.purple { background: #ede9fe; }
+  .section-icon.blue   { background: #dbeafe; }
+  .section-icon.green  { background: #d1fae5; }
+  .section-icon.amber  { background: #fef3c7; }
+  .section-title { font-size: 17px; font-weight: 700; color: var(--brand-dark); }
+  .section-subtitle {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+    padding-left: 42px;
+  }
+  .divider { height: 1px; background: var(--border); margin: 32px 40px 0; }
+
+  /* ===== Questions ===== */
+  .question { margin-bottom: 28px; }
+  .question-label {
+    font-size: 14.5px;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 10px;
+    line-height: 1.5;
+  }
+  .question-label .req { color: var(--error); margin-left: 2px; }
+  .question-helper {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: -6px;
+    margin-bottom: 10px;
+    font-style: italic;
+  }
+  .question.has-error .likert,
+  .question.has-error .nps,
+  .question.has-error textarea {
+    border-color: var(--error);
+    box-shadow: 0 0 0 2px rgba(230,57,70,0.15);
+  }
+
+  /* ===== Likert Scale ===== */
+  .likert {
+    display: flex;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .likert label {
+    flex: 1;
+    text-align: center;
+    padding: 11px 4px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    border-right: 1px solid var(--border);
+    user-select: none;
+    position: relative;
+  }
+  .likert label:last-child { border-right: none; }
+  .likert label:hover { background: var(--hover-bg); color: var(--text-primary); }
+  .likert label input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .likert label.selected {
+    background: var(--selected-bg);
+    color: var(--selected-text);
+  }
+
+  /* ===== NPS ===== */
+  .nps {
+    display: flex;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .nps label {
+    flex: 1;
+    text-align: center;
+    padding: 13px 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    border-right: 1px solid var(--border);
+    user-select: none;
+  }
+  .nps label:last-child { border-right: none; }
+  .nps label:hover { background: var(--hover-bg); }
+  .nps label.selected { background: var(--selected-bg); color: var(--selected-text); }
+  .nps-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  /* ===== Textarea ===== */
+  textarea {
+    width: 100%;
+    min-height: 110px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--text-primary);
+    resize: vertical;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+  textarea:focus { border-color: var(--brand-dark); box-shadow: 0 0 0 2px rgba(26,26,46,0.1); }
+  textarea::placeholder { color: #c4c8d0; }
+
+  /* ===== Submit ===== */
+  .submit-area { padding: 24px 40px 0; }
+  .submit-btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--selected-bg);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .submit-btn:hover { background: var(--brand-mid); }
+  .submit-btn:active { transform: scale(0.995); }
+  .submit-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .footer {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 12px;
+    color: #adb5bd;
+  }
+
+  /* ===== Toast / Status ===== */
+  .toast {
+    position: fixed;
+    top: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-100px);
+    padding: 14px 24px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #fff;
+    z-index: 1000;
+    transition: transform 0.3s ease;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.success { background: var(--success); }
+  .toast.error { background: var(--error); }
+
+  /* ===== Success state ===== */
+  .success-screen {
+    display: none;
+    text-align: center;
+    padding: 80px 40px;
+  }
+  .success-screen .check {
+    width: 64px; height: 64px;
+    background: #d1fae5;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    margin-bottom: 20px;
+  }
+  .success-screen h2 { font-size: 22px; margin-bottom: 8px; color: var(--brand-dark); }
+  .success-screen p { font-size: 15px; color: var(--text-secondary); line-height: 1.6; }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 520px) {
+    .cover { padding: 32px 24px 28px; }
+    .section { padding: 24px 24px 0; }
+    .divider { margin: 24px 24px 0; }
+    .submit-area { padding: 24px 24px 0; }
+    .likert label { padding: 10px 2px; font-size: 11px; }
+    .success-screen { padding: 60px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="form-container">
+
+  <!-- Cover -->
+  <div class="cover">
+    <div class="logo">Anduril</div>
+    <h1>Hiring Manager Experience Survey</h1>
+    <p>Help us improve the recruiting process. Your candid feedback ensures we're providing the partnership and support you need to hire great people.</p>
+    <div class="time-badge">Takes ~3 minutes</div>
+  </div>
+
+  <!-- Form -->
+  <div class="form-body">
+
+    <!-- Success Screen (hidden until submit) -->
+    <div class="success-screen" id="successScreen">
+      <div class="check">&#10003;</div>
+      <h2>Thank you!</h2>
+      <p>Your feedback has been submitted. We appreciate you helping us improve the hiring experience at Anduril.</p>
+    </div>
+
+    <!-- Questions (hidden after submit) -->
+    <div id="questionsContainer">
+
+      <!-- Section 1: Recruiter Partnership -->
+      <div class="section">
+        <div class="section-header">
+          <div class="section-icon purple">&#129309;</div>
+          <div class="section-title">Recruiter Partnership</div>
+        </div>
+        <div class="section-subtitle">How well your recruiter supported the hiring process</div>
+
+        <div class="question" data-field="Q1 Intake/calibration alignment">
+          <div class="question-label">The intake/calibration process allowed me to quickly align with my recruiter on the role requirements.<span class="req">*</span></div>
+          <div class="likert"></div>
+        </div>
+
+        <div class="question" data-field="Q2 Recruiter responsiveness">
+          <div class="question-label">My recruiter was responsive and kept me informed throughout the search.<span class="req">*</span></div>
+          <div class="likert"></div>
+        </div>
+
+        <div class="question" data-field="Q3 Insightful hiring partner">
+          <div class="question-label">My recruiter served as an insightful hiring partner, providing market intel, salary advice, and thoughtful recruiting recommendations.<span class="req">*</span></div>
+          <div class="question-helper">e.g., compensation benchmarks, pipeline insights, process improvements</div>
+          <div class="likert"></div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Section 2: Process & Pace -->
+      <div class="section">
+        <div class="section-header">
+          <div class="section-icon blue">&#9889;</div>
+          <div class="section-title">Process & Pace</div>
+        </div>
+        <div class="section-subtitle">Speed, organization, and scheduling of interviews</div>
+
+        <div class="question" data-field="Q4 Recruiting pace">
+          <div class="question-label">The recruiting process moved at a pace that met my hiring needs.<span class="req">*</span></div>
+          <div class="likert"></div>
+        </div>
+
+        <div class="question" data-field="Q5 Interview organization">
+          <div class="question-label">The interview process was well-organized and easy for me to participate in.<span class="req">*</span></div>
+          <div class="likert"></div>
+        </div>
+
+        <div class="question" data-field="Q6 Scheduling efficiency">
+          <div class="question-label">Interview scheduling and coordination were handled efficiently.<span class="req">*</span></div>
+          <div class="likert"></div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Section 3: Communication & Guidance -->
+      <div class="section">
+        <div class="section-header">
+          <div class="section-icon green">&#128172;</div>
+          <div class="section-title">Communication & Guidance</div>
+        </div>
+        <div class="section-subtitle">Quality of information and support through the hiring process</div>
+
+        <div class="question" data-field="Q7 Information and guidance">
+          <div class="question-label">I received the information and guidance I needed to make a confident hiring decision.<span class="req">*</span></div>
+          <div class="likert"></div>
+        </div>
+
+        <div class="question" data-field="Q8 Offer stage communication">
+          <div class="question-label">Communication during the offer and closing stage was clear and timely.<span class="req">*</span></div>
+          <div class="likert"></div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Section 4: Overall Experience -->
+      <div class="section">
+        <div class="section-header">
+          <div class="section-icon amber">&#11088;</div>
+          <div class="section-title">Overall Experience</div>
+        </div>
+        <div class="section-subtitle">Your overall impression and suggestions</div>
+
+        <div class="question" data-field="Q9 Brand representation">
+          <div class="question-label">My recruiter served as a good external representative of the Anduril brand to candidates.<span class="req">*</span></div>
+          <div class="likert"></div>
+        </div>
+
+        <div class="question" data-field="Q10 Recommend recruiter">
+          <div class="question-label">How likely are you to recommend your recruiter to a colleague as a hiring partner?<span class="req">*</span></div>
+          <div class="nps">
+            <label onclick="selectNps(this)">0</label>
+            <label onclick="selectNps(this)">1</label>
+            <label onclick="selectNps(this)">2</label>
+            <label onclick="selectNps(this)">3</label>
+            <label onclick="selectNps(this)">4</label>
+            <label onclick="selectNps(this)">5</label>
+            <label onclick="selectNps(this)">6</label>
+            <label onclick="selectNps(this)">7</label>
+            <label onclick="selectNps(this)">8</label>
+            <label onclick="selectNps(this)">9</label>
+            <label onclick="selectNps(this)">10</label>
+          </div>
+          <div class="nps-labels">
+            <span>Not at all likely</span>
+            <span>Extremely likely</span>
+          </div>
+        </div>
+
+        <div class="question" data-field="Q11 Area of improvement">
+          <div class="question-label">What is one area of improvement that we can apply to the interview process in order to provide a world-class experience?<span class="req">*</span></div>
+          <textarea id="q11" placeholder="Share your thoughts..."></textarea>
+        </div>
+      </div>
+
+      <!-- Submit -->
+      <div class="submit-area">
+        <button class="submit-btn" id="submitBtn" onclick="submitForm()">Submit Feedback</button>
+      </div>
+
+    </div><!-- /questionsContainer -->
+
+  </div><!-- /form-body -->
+
+  <div class="footer">Your responses are confidential and used to improve recruiting at Anduril.</div>
+
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+  /* =============================================================
+     CONFIGURATION — Update these values to match your Airtable setup
+     ============================================================= */
+  const CONFIG = {
+    // Your Airtable Personal Access Token
+    // IMPORTANT: Replace this placeholder with your real token
+    AIRTABLE_TOKEN: 'YOUR_AIRTABLE_TOKEN_HERE',
+
+    // Your Airtable Base ID (from the URL: airtable.com/appXXXXXXX/...)
+    BASE_ID: 'appB6byug7uWjkoIJ',
+
+    // The exact table name in your Airtable base
+    TABLE_NAME: 'Hiring Manager Survey Responses',
+
+    // Map each question to the exact Airtable field name.
+    // The keys here match the data-field attributes above.
+    // Update the VALUES to match your actual Airtable column names.
+    FIELD_MAP: {
+      'Q1 Intake/calibration alignment':  'Q1 Intake/calibration alignment',
+      'Q2 Recruiter responsiveness':      'Q2 Recruiter responsiveness',
+      'Q3 Insightful hiring partner':     'Q3 Insightful hiring partner',
+      'Q4 Recruiting pace':               'Q4 Recruiting pace',
+      'Q5 Interview organization':        'Q5 Interview organization',
+      'Q6 Scheduling efficiency':         'Q6 Scheduling efficiency',
+      'Q7 Information and guidance':      'Q7 Information and guidance',
+      'Q8 Offer stage communication':     'Q8 Offer stage communication',
+      'Q9 Brand representation':          'Q9 Brand representation',
+      'Q10 Recommend recruiter':          'Q10 Recommend recruiter',
+      'Q11 Area of improvement':          'Q11 Area of improvement',
+    }
+  };
+
+  /* =============================================================
+     Likert scale options
+     ============================================================= */
+  const LIKERT_OPTIONS = [
+    'Strongly Disagree',
+    'Disagree',
+    'Neutral',
+    'Agree',
+    'Strongly Agree'
+  ];
+
+  /* =============================================================
+     Initialize Likert scales
+     ============================================================= */
+  document.querySelectorAll('.likert').forEach(container => {
+    LIKERT_OPTIONS.forEach(option => {
+      const label = document.createElement('label');
+      label.innerHTML = `<input type="radio" name="${container.closest('.question').dataset.field}" value="${option}"><span>${option}</span>`;
+      label.addEventListener('click', () => {
+        container.querySelectorAll('label').forEach(l => l.classList.remove('selected'));
+        label.classList.add('selected');
+        label.closest('.question').classList.remove('has-error');
+      });
+      container.appendChild(label);
+    });
+  });
+
+  /* =============================================================
+     NPS selection
+     ============================================================= */
+  function selectNps(el) {
+    const parent = el.parentElement;
+    parent.querySelectorAll('label').forEach(l => l.classList.remove('selected'));
+    el.classList.add('selected');
+    el.closest('.question').classList.remove('has-error');
+  }
+
+  /* =============================================================
+     Toast notifications
+     ============================================================= */
+  function showToast(message, type) {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.className = `toast ${type} show`;
+    setTimeout(() => toast.classList.remove('show'), 4000);
+  }
+
+  /* =============================================================
+     Form submission
+     ============================================================= */
+  async function submitForm() {
+    const btn = document.getElementById('submitBtn');
+    const fields = {};
+    let valid = true;
+
+    // Gather Likert answers (Q1–Q9)
+    document.querySelectorAll('.question[data-field]').forEach(q => {
+      const fieldKey = q.dataset.field;
+      const airtableField = CONFIG.FIELD_MAP[fieldKey];
+
+      // Likert
+      const selectedLikert = q.querySelector('.likert label.selected span');
+      if (selectedLikert) {
+        fields[airtableField] = selectedLikert.textContent;
+        return;
+      }
+
+      // NPS
+      const selectedNps = q.querySelector('.nps label.selected');
+      if (selectedNps) {
+        fields[airtableField] = selectedNps.textContent;
+        return;
+      }
+
+      // Textarea
+      const textarea = q.querySelector('textarea');
+      if (textarea) {
+        if (textarea.value.trim()) {
+          fields[airtableField] = textarea.value.trim();
+          return;
+        }
+      }
+
+      // If we got here, required field is empty
+      q.classList.add('has-error');
+      valid = false;
+    });
+
+    if (!valid) {
+      showToast('Please answer all required questions.', 'error');
+      // Scroll to first error
+      const firstError = document.querySelector('.question.has-error');
+      if (firstError) firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
+    // Token check
+    if (CONFIG.AIRTABLE_TOKEN === 'YOUR_AIRTABLE_TOKEN_HERE') {
+      showToast('Airtable token not configured. See CONFIG in the HTML.', 'error');
+      return;
+    }
+
+    // Submit to Airtable
+    btn.disabled = true;
+    btn.textContent = 'Submitting...';
+
+    try {
+      const url = `https://api.airtable.com/v0/${CONFIG.BASE_ID}/${encodeURIComponent(CONFIG.TABLE_NAME)}`;
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${CONFIG.AIRTABLE_TOKEN}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          records: [{ fields }]
+        })
+      });
+
+      if (!response.ok) {
+        const err = await response.json();
+        throw new Error(err.error?.message || 'Submission failed');
+      }
+
+      // Show success
+      document.getElementById('questionsContainer').style.display = 'none';
+      document.getElementById('successScreen').style.display = 'block';
+      showToast('Response submitted successfully!', 'success');
+
+    } catch (err) {
+      console.error('Airtable error:', err);
+      showToast(`Error: ${err.message}`, 'error');
+      btn.disabled = false;
+      btn.textContent = 'Submit Feedback';
+    }
+  }
+
+  // Clear error state on textarea input
+  document.getElementById('q11')?.addEventListener('input', function() {
+    this.closest('.question').classList.remove('has-error');
+  });
+</script>
+
+</body>
+</html>
